@@ -111,7 +111,7 @@ class MainActivity : Activity() {
             ) append("\nСповіщення не дозволені.")
             val priv = st.privateChannelLines()
             if (priv.isNotEmpty()) append("\nПриватні канали не читаються без входу в Telegram: ").append(priv.joinToString(", "))
-            if (st.lastErrors.isNotBlank()) append("\nПомилки:\n").append(st.lastErrors)
+            if (st.lastErrors.isNotBlank()) append("\nДіагностика:\n").append(st.lastErrors)
         }
         findViewById<TextView>(R.id.info).text = info
     }

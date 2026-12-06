@@ -1,8 +1,10 @@
 package ua.svitlo.core
 
-import org.jsoup.HttpStatusException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalDate
@@ -11,13 +13,40 @@ import java.time.OffsetDateTime
 private const val UA = "Mozilla/5.0 (Linux; Android 14) SvitloWidget/1.1"
 private const val TIMEOUT_MS = 20_000
 
-private fun get(url: String): Document = Jsoup.connect(url).userAgent(UA).timeout(TIMEOUT_MS).get()
+class HttpStatus(val code: Int, url: String) : IOException("HTTP $code: $url")
+
+/** Plain HttpURLConnection (works the same on the JVM and Android); Jsoup is used only to parse. */
+private fun get(url: String): Document {
+    var u = URL(url)
+    repeat(5) {
+        val c = u.openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = false
+        c.connectTimeout = TIMEOUT_MS
+        c.readTimeout = TIMEOUT_MS
+        c.setRequestProperty("User-Agent", UA)
+        c.setRequestProperty("Accept-Language", "uk,en;q=0.5")
+        try {
+            val code = c.responseCode
+            if (code in 300..399) {
+                val loc = c.getHeaderField("Location") ?: throw HttpStatus(code, u.toString())
+                u = URL(u, loc)
+                return@repeat
+            }
+            if (code !in 200..299) throw HttpStatus(code, u.toString())
+            val body = c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8)
+            return Jsoup.parse(body, u.toString())
+        } finally {
+            c.disconnect()
+        }
+    }
+    throw IOException("too many redirects: $url")
+}
 
 /** null on 404, the page otherwise. */
 private fun getOrNull(url: String): Document? = try {
     get(url)
-} catch (e: HttpStatusException) {
-    if (e.statusCode == 404) null else throw e
+} catch (e: HttpStatus) {
+    if (e.code == 404) null else throw e
 }
 
 /**
@@ -119,7 +148,7 @@ object Fetcher {
         val posts = mutableListOf<SourcePost>()
         val errors = mutableListOf<String>()
         for (c in channels) {
-            try { posts += TelegramSource(c).fetch() } catch (e: Exception) { errors += "t.me/$c: ${e.message}" }
+            try { posts += TelegramSource(c).fetch() } catch (e: Throwable) { errors += "t.me/$c: ${e.javaClass.simpleName}: ${e.message}" }
         }
         for (line in webLines) {
             try {
@@ -129,8 +158,8 @@ object Fetcher {
                 } else {
                     posts += WebTemplateSource(line).fetch(dates)
                 }
-            } catch (e: Exception) {
-                errors += "$line: ${e.message}"
+            } catch (e: Throwable) {
+                errors += "$line: ${e.javaClass.simpleName}: ${e.message}"
             }
         }
         return FetchResult(posts, errors, Instant.now())

@@ -53,6 +53,16 @@ object Refresher {
     /** Blocking: fetch all sources, rebuild schedules, reschedule alarms, redraw widgets. */
     fun run(ctx: Context) {
         val st = Store(ctx)
+        try {
+            runInner(ctx, st)
+        } catch (t: Throwable) {
+            st.lastCheck = Instant.now()
+            st.lastErrors = "Збій перевірки: ${t.javaClass.name}: ${t.message}\n" +
+                t.stackTrace.take(4).joinToString("\n") { "  at $it" }
+        }
+    }
+
+    private fun runInner(ctx: Context, st: Store) {
         val today = LocalDate.now(KYIV)
         val dates = listOf(today, today.plusDays(1))
         val res = Fetcher.fetchAll(st.channels(), st.templates(), dates)
@@ -62,7 +72,7 @@ object Refresher {
         st.saveDays(merged)
         st.lastCheck = Instant.now()
         if (res.posts.isNotEmpty()) st.lastSuccess = Instant.now()
-        st.lastErrors = res.errors.joinToString("\n")
+        st.lastErrors = (listOf("Отримано постів/сторінок: ${res.posts.size}") + res.errors).joinToString("\n")
         Alarms.rescheduleNotifications(ctx)
         Widgets.updateAll(ctx)
     }
