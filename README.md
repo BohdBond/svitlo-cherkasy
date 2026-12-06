@@ -18,7 +18,7 @@
 ## Збірка
 
 APK збирає GitHub Actions (`.github/workflows/svitlo-android.yml`) при кожному push у `svitlo/**`:
-вкладка Actions → запуск → артефакт `svitlo-apk`.
+APK публікується як Release: `https://github.com/BohdBond/BohdBond.github.io/releases/latest/download/svitlo.apk`.
 
 Локально (потрібен Android SDK, JDK 17):
 
