@@ -7,6 +7,10 @@ import java.time.LocalDate
  * Run: ./gradlew :core:liveCheck
  */
 fun main() {
+    try { live() } catch (t: Throwable) { println("::error::liveCheck crashed: $t"); t.printStackTrace() }
+}
+
+private fun live() {
     val today = LocalDate.now(KYIV)
     val dates = listOf(today, today.plusDays(1))
     val sources = listOf(

@@ -19,16 +19,16 @@ object ScheduleParser {
         "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
     )
 
-    private const val H = """([01]?\d|2[0-4])[:.]([0-5]\d)"""
-    private val RANGE = """(?<![\d:.])$H\s*(?:-|до|по)\s*$H(?![\d:])"""
-    private val QUEUE = """(?<![\d.:])([1-6])\.([12])(?!\d)"""
+    private const val H = """([01]?\d|2[0-4])[\:.]([0-5]\d)"""
+    private val RANGE = """(?<![\d\:.])$H\s*(?:-|до|по)\s*$H(?![\d\:])"""
+    private val QUEUE = """(?<![\d.\:])([1-6])\.([12])(?!\d)"""
     private val TOKEN_RE = Regex("$RANGE|$QUEUE")
 
     private val DATE_WORD_RE = Regex(
         """(?<!\d)(\d{1,2})\s+(${MONTHS.joinToString("|")})""",
         RegexOption.IGNORE_CASE,
     )
-    private val DATE_NUM_RE = Regex("""(?<![\d.:])(\d{1,2})\.(\d{2})(?:\.(\d{2}|\d{4}))?(?![\d:])""")
+    private val DATE_NUM_RE = Regex("""(?<![\d.\:])(\d{1,2})\.(\d{2})(?:\.(\d{2}|\d{4}))?(?![\d\:])""")
 
     private val REGION_RE = Regex("""черкас|черкащин|обленерго""", RegexOption.IGNORE_CASE)
     private val EMERGENCY_RE = Regex("""аварійн\S*\s+(?:\S+\s+){0,2}?(?:відключ|знеструм)""", RegexOption.IGNORE_CASE)
