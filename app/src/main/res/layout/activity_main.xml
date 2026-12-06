@@ -100,7 +100,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:labelFor="@+id/edit_templates"
-            android:text="Сайти: шаблони адрес статей ({yyyy} {mm} {dd} {d} {month})"
+            android:text="Сайти: шаблон адреси на дату ({yyyy} {mm} {dd} {d} {month} {monthH}) або «list адреса фільтр»"
             android:textColor="#14161B"
             android:textStyle="bold" />
 

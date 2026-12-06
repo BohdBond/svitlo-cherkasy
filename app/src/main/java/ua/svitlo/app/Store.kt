@@ -22,7 +22,7 @@ class Store(ctx: Context) {
 
     /** One URL template per line, see WebTemplateSource. */
     var templatesRaw: String
-        get() = p.getString("templates", DEFAULT_TEMPLATES)!!
+        get() = p.getString("templates", null)?.takeIf { it.trim() != OLD_DEFAULT_TEMPLATES } ?: DEFAULT_TEMPLATES
         set(v) = p.edit().putString("templates", v).apply()
 
     var lastCheck: Instant?
@@ -58,7 +58,8 @@ class Store(ctx: Context) {
     fun privateChannelLines(): List<String> = channelsRaw.lines().map { it.trim() }
         .filter { it.contains("t.me/c/") || it.contains("t.me/+") || it.contains("joinchat") }
 
-    fun templates(): List<String> = templatesRaw.lines().map { it.trim() }.filter { it.startsWith("http") }
+    fun templates(): List<String> = templatesRaw.lines().map { it.trim() }
+        .filter { it.startsWith("http") || it.startsWith("list ") }
 
     fun loadDays(): Map<LocalDate, DaySchedule> {
         val raw = p.getString("days", null) ?: return emptyMap()
@@ -105,7 +106,11 @@ class Store(ctx: Context) {
     companion object {
         const val DEFAULT_QUEUE = "4.1"
         const val DEFAULT_CHANNELS = "news_chrkssy"
-        const val DEFAULT_TEMPLATES =
+        const val OLD_DEFAULT_TEMPLATES =
             "https://uapress.info/{yyyy}/{mm}/{dd}/grafik-vidklyuchennya-svitla-cherkasy-{d}-{month}-{yyyy}/"
+        const val DEFAULT_TEMPLATES =
+            "https://www.cherkasyoblenergo.com/media/hrafik-pohodynnykh-vidklyuchen-hpv-na-{d}-{monthH}\n" +
+                "list https://www.cherkasyoblenergo.com/media hpv\n" +
+                OLD_DEFAULT_TEMPLATES
     }
 }
