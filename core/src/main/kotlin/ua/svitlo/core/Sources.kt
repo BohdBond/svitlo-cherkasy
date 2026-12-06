@@ -127,11 +127,23 @@ class ListingSource(val url: String, val hrefFilter: Regex, val max: Int = 5) {
 }
 
 object WebPage {
+    private val SHOWN = Regex("""(?<!\d)(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2})\:(\d{2})(?!\d)""")
+
+    /** First "05.12.2026 09:28" on the page (the utility prints its publication time like that), Kyiv time. */
+    fun shownTime(text: String): Instant? = SHOWN.find(text)?.let { m ->
+        val (d, mo, y, h, mi) = m.destructured
+        runCatching {
+            java.time.LocalDateTime.of(y.toInt(), mo.toInt(), d.toInt(), h.toInt(), mi.toInt()).atZone(KYIV).toInstant()
+        }.getOrNull()
+    }
+
     fun toPost(url: String, doc: Document, fallback: Instant): SourcePost {
         val body = doc.selectFirst("article .entry-content, .entry-content, article, main") ?: doc.body()
         val time = doc.selectFirst("meta[property=article:modified_time]")?.attr("content")
             ?: doc.selectFirst("meta[property=article:published_time]")?.attr("content")
-        val published = time?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: fallback
+        val published = time?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
+            ?: shownTime(body.text())
+            ?: fallback
         // Title first: the date is taken from the first date mention in the text.
         return SourcePost(url, doc.title() + "\n" + body.wholeText(), published)
     }

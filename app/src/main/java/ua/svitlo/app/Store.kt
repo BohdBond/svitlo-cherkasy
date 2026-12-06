@@ -17,7 +17,7 @@ class Store(ctx: Context) {
 
     /** One public Telegram channel per line: "news_chrkssy", "@name" or "https://t.me/name". */
     var channelsRaw: String
-        get() = p.getString("channels", DEFAULT_CHANNELS)!!
+        get() = p.getString("channels", null)?.takeIf { it.trim() != OLD_DEFAULT_CHANNELS } ?: DEFAULT_CHANNELS
         set(v) = p.edit().putString("channels", v).apply()
 
     /** One URL template per line, see WebTemplateSource. */
@@ -105,7 +105,8 @@ class Store(ctx: Context) {
 
     companion object {
         const val DEFAULT_QUEUE = "4.1"
-        const val DEFAULT_CHANNELS = "news_chrkssy"
+        const val OLD_DEFAULT_CHANNELS = "news_chrkssy"
+        const val DEFAULT_CHANNELS = "pat_cherkasyoblenergo\nnews_chrkssy"
         const val OLD_DEFAULT_TEMPLATES =
             "https://uapress.info/{yyyy}/{mm}/{dd}/grafik-vidklyuchennya-svitla-cherkasy-{d}-{month}-{yyyy}/"
         const val DEFAULT_TEMPLATES =

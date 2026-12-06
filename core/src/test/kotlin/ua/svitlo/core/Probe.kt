@@ -6,8 +6,7 @@ import java.net.URL
 /** Dumps what a page contains (one GitHub annotation per URL). Run: ./gradlew :core:probe */
 fun main() {
     val urls = listOf(
-        "https://svitlo.live/cherkaska-oblast",
-        "https://svitlo.live/cherkasi",
+        "https://t.me/s/pat_cherkasyoblenergo?q=%D0%93%D0%9F%D0%92",
         "https://www.cherkasyoblenergo.com/media/hrafik-pohodynnykh-vidklyuchen-hpv-na-6-hrudnya",
         "https://www.cherkasyoblenergo.com/media",
     )
@@ -25,7 +24,9 @@ fun main() {
                 .findAll(doc.select("script").joinToString(" ") { it.data() + " " + it.attr("src") })
                 .map { it.value }.distinct().take(25).toList()
             val idx = text.indexOf("4.1")
-            "HTTP $code len=${body.length} title=${doc.title()} | scripts=$scripts | hints=$jsonHints | " +
+            val links = doc.select("a[href]").map { it.absUrl("href") }.filter { it.contains("hpv") || it.contains("hrafik") }.distinct().take(12)
+            val shown = WebPage.shownTime(text)
+            "HTTP $code len=${body.length} title=${doc.title()} | shownTime=$shown | links=$links | " +
                 "around4.1=${if (idx >= 0) text.substring((idx - 150).coerceAtLeast(0), (idx + 450).coerceAtMost(text.length)) else "-"} | " +
                 "start=${text.take(500)} | parsed=${ScheduleParser.extractAll(doc.title() + " " + text)["4.1"]}"
         } catch (t: Throwable) {
