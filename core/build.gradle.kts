@@ -30,3 +30,9 @@ tasks.register<JavaExec>("liveCheck") {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("ua.svitlo.core.LiveCheckKt")
 }
+
+tasks.register<JavaExec>("probe") {
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("ua.svitlo.core.ProbeKt")
+}
