@@ -23,3 +23,10 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+tasks.register<JavaExec>("liveCheck") {
+    group = "verification"
+    description = "Fetch real sources and print what is parsed for 4.1"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("ua.svitlo.core.LiveCheckKt")
+}
