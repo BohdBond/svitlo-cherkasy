@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Світло 4.1</string>
+    <string name="widget_small">Світло — коротко</string>
+    <string name="widget_wide">Світло — зі шкалою доби</string>
+    <string name="channel_name">Попередження про відключення</string>
+</resources>
