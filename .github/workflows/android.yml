@@ -92,6 +92,6 @@ jobs:
         run: |
           gh release create "svitlo-v${{ github.run_number }}" svitlo.apk \
             --target "$GITHUB_SHA" \
-            --title "Світло 4.1 — збірка ${{ github.run_number }}" \
-            --notes "APK для Android 8+. Встановлюється поверх попередньої збірки." \
+            --title "Svitlo 4.1 — build ${{ github.run_number }}" \
+            --notes "APK for Android 8+. Installs over the previous build." \
             --latest
