@@ -17,13 +17,13 @@
 
 ## Збірка
 
-APK збирає GitHub Actions (`.github/workflows/svitlo-android.yml`) при кожному push у `svitlo/**`:
-APK публікується як Release: `https://github.com/BohdBond/BohdBond.github.io/releases/latest/download/svitlo.apk`.
+APK збирає GitHub Actions (`.github/workflows/android.yml`) при кожному push:
+APK публікується як Release: `https://github.com/BohdBond/svitlo-cherkasy/releases/latest/download/svitlo.apk`.
 
 Локально (потрібен Android SDK, JDK 17):
 
 ```sh
-cd svitlo
+
 ./gradlew :core:test :app:assembleRelease
 ```
 
